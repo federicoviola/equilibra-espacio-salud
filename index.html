@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equilibra - Espacio de Salud | Santa Fe</title>
+    <meta name="description"
+        content="Equilibra Espacio de Salud: Kinesiología, Osteopatía y RPG en Santa Fe. Tratamientos personalizados con abordaje integral para tu bienestar.">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        olive: '#6B8E6B',
+                        oliveLight: '#8CAE8C',
+                        oliveDark: '#527252',
+                        gold: '#C4A464',
+                        goldDark: '#A88B54',
+                        cream: '#F9F8F6',
+                        charcoal: '#333333',
+                        sage: '#E3E8E3'
+                    },
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ── Chart ── */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            height: 300px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* ── Tabs ── */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeUp 0.5s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── Navigation ── */
+        .glass-nav {
+            background: rgba(249, 248, 246, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #C4A464;
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #C4A464;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* ── Hero ── */
+        .hero-section {
+            background-image: url('assets/hero-bg.png');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg,
+                    rgba(249, 248, 246, 0.96) 0%,
+                    rgba(249, 248, 246, 0.85) 50%,
+                    rgba(227, 232, 227, 0.75) 100%);
+        }
+
+        .hero-section>* {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Service image ── */
+        .service-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 1rem;
+        }
+
+        /* ── Director image ── */
+        .director-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+        }
+
+        /* ── Stats ── */
+        .stat-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(107, 142, 107, 0.2);
+        }
+
+        /* ── Scroll reveal ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ── WhatsApp float ── */
+        .whatsapp-float {
+            animation: pulse-wa 2.5s infinite;
+        }
+
+        @keyframes pulse-wa {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 14px rgba(37, 211, 102, 0);
+            }
+        }
+
+        /* ── Form ── */
+        .form-input:focus {
+            outline: none;
+            border-color: #6B8E6B;
+            box-shadow: 0 0 0 3px rgba(107, 142, 107, 0.15);
+        }
+    </style>
+</head>
+
+<body class="bg-cream text-charcoal font-sans antialiased overflow-x-hidden">
+
+    <!-- ═══════════════════════ NAVBAR ═══════════════════════ -->
+    <nav class="fixed w-full z-50 glass-nav border-b border-sage shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer gap-3"
+                    onclick="window.scrollTo({top:0,behavior:'smooth'})">
+                    <img src="assets/logo.png" alt="Equilibra Espacio de Salud" class="h-14 w-auto drop-shadow-sm">
+                </div>
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#inicio" class="nav-link text-charcoal font-medium">Inicio</a>
+                    <a href="#nosotros" class="nav-link text-charcoal font-medium">Quiénes Somos</a>
+                    <a href="#servicios" class="nav-link text-charcoal font-medium">Servicios</a>
+                    <a href="#impacto" class="nav-link text-charcoal font-medium">Nuestro Impacto</a>
+                    <a href="#contacto" class="nav-link text-charcoal font-medium">Contacto</a>
+                </div>
+                <!-- CTA Desktop -->
+                <a href="https://wa.me/5493420000000?text=Hola!%20Quiero%20solicitar%20un%20turno%20en%20Equilibra."
+                    target="_blank" rel="noopener"
+                    class="hidden md:inline-flex items-center gap-2 bg-gold hover:bg-goldDark text-white font-bold px-5 py-2.5 rounded-full transition duration-300 text-sm shadow-md">
+                    <span>📱</span> Solicitar Turno
+                </a>
+                <!-- Hamburger -->
+                <button id="mobile-menu-btn" class="md:hidden text-charcoal focus:outline-none p-2"
+                    aria-label="Abrir menú">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path id="icon-open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                        <path id="icon-close" class="hidden" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cream border-b border-sage px-4 pt-2 pb-5 space-y-1">
+            <a href="#inicio" class="block nav-link text-charcoal font-medium py-2.5">Inicio</a>
+            <a href="#nosotros" class="block nav-link text-charcoal font-medium py-2.5">Quiénes Somos</a>
+            <a href="#servicios" class="block nav-link text-charcoal font-medium py-2.5">Servicios</a>
+            <a href="#impacto" class="block nav-link text-charcoal font-medium py-2.5">Nuestro Impacto</a>
+            <a href="#contacto" class="block nav-link text-charcoal font-medium py-2.5">Contacto</a>
+            <a href="https://wa.me/5493420000000?text=Hola!%20Quiero%20solicitar%20un%20turno%20en%20Equilibra."
+                target="_blank" rel="noopener"
+                class="block mt-3 bg-gold text-white text-center font-bold py-3 rounded-full">📱 Solicitar Turno</a>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════ HERO ═══════════════════════ -->
+    <section id="inicio" class="hero-section pt-32 pb-20 md:pt-44 md:pb-36 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col items-center text-center min-h-[85vh] justify-center">
+
+            <div class="reveal flex flex-col md:flex-row items-center gap-10 md:gap-16 text-center md:text-left">
+                <!-- Logo lateral -->
+                <div class="flex-shrink-0 flex justify-center">
+                    <img src="assets/logo.png" alt="Equilibra Espacio de Salud"
+                        class="h-56 md:h-72 w-auto drop-shadow-xl">
+                </div>
+                <!-- Texto -->
+                <div>
+                    <h1 class="font-serif text-5xl md:text-6xl lg:text-7xl font-bold text-charcoal mb-7 leading-tight">
+                        Encuentra tu centro.<br>Recupera tu movimiento.<br>
+                        <span class="text-gold italic">Sentir bienestar es posible.</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-600 max-w-2xl mb-12 leading-relaxed">
+                        En <strong>Equilibra</strong>, entendemos que tu cuerpo es un sistema perfecto que a veces
+                        necesita
+                        ayuda para sanar. Te acompañamos con un abordaje integral, humano y científicamente riguroso
+                        para devolverte
+                        la funcionalidad y la calidad de vida que mereces.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                        <a href="https://wa.me/5493420000000?text=Hola!%20Quiero%20solicitar%20un%20turno%20en%20Equilibra."
+                            target="_blank" rel="noopener"
+                            class="bg-gold hover:bg-goldDark text-white font-bold py-4 px-9 rounded-full shadow-xl transition duration-300 text-lg flex items-center justify-center gap-2 hover:scale-105">
+                            💬 Solicitar Turno por WhatsApp
+                        </a>
+                        <a href="#servicios"
+                            class="border-2 border-olive text-olive hover:bg-olive hover:text-white font-bold py-4 px-9 rounded-full transition duration-300 text-lg hover:scale-105">
+                            Conocer nuestros servicios
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats banner -->
+            <div class="reveal mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl">
+                <div class="stat-card rounded-2xl p-5 text-center">
+                    <p class="font-serif text-4xl font-bold text-olive mb-1">100%</p>
+                    <p class="text-sm text-gray-600 font-medium">Atención Personalizada</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 text-center">
+                    <p class="font-serif text-4xl font-bold text-gold mb-1">2</p>
+                    <p class="text-sm text-gray-600 font-medium">Especialidades Clínicas</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 text-center">
+                    <p class="font-serif text-4xl font-bold text-olive mb-1">1 a 1</p>
+                    <p class="text-sm text-gray-600 font-medium">Sesiones Individuales</p>
+                </div>
+                <div class="stat-card rounded-2xl p-5 text-center">
+                    <p class="font-serif text-4xl font-bold text-gold mb-1">Integral</p>
+                    <p class="text-sm text-gray-600 font-medium">Abordaje Holístico</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ NOSOTROS ═══════════════════════ -->
+    <section id="nosotros" class="py-20 bg-white px-4 border-t border-sage">
+        <div class="max-w-7xl mx-auto">
+            <div class="reveal mb-14 text-center max-w-4xl mx-auto">
+                <p
+                    class="text-olive font-bold tracking-widest uppercase text-sm mb-2 flex items-center justify-center gap-2">
+                    <span class="w-6 h-px bg-olive inline-block"></span>Sobre Nosotros<span
+                        class="w-6 h-px bg-olive inline-block"></span>
+                </p>
+                <h2 class="font-serif text-4xl md:text-5xl font-bold text-charcoal mb-6">Tu bienestar, nuestro
+                    compromiso.</h2>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    Equilibra nació de la visión de crear un espacio donde el rigor científico y la calidez humana
+                    trabajen juntos
+                    para ofrecerte una atención que va mucho más allá del tratamiento del síntoma.
+                </p>
+            </div>
+
+            <div class="reveal grid md:grid-cols-2 gap-16 items-center mb-20">
+                <div class="rounded-tl-[80px] rounded-br-[80px] overflow-hidden shadow-2xl h-[500px]">
+                    <img src="assets/director.png" alt="Directora de Equilibra Espacio de Salud" class="director-image">
+                </div>
+                <div>
+                    <h3 class="font-serif text-3xl font-bold text-charcoal mb-2">Lic. María Florencia Mendizabal</h3>
+                    <p class="text-gold font-bold uppercase tracking-wider text-sm mb-7">Directora & Kinesióloga –
+                        Osteopata · M.P. XXXX</p>
+                    <p class="text-gray-600 mb-5 leading-relaxed text-lg">
+                        Con una profunda vocación por la rehabilitación y el estudio biomecánico del cuerpo humano,
+                        María Florencia lidera un espacio donde el rigor académico se fusiona con la empatía clínica.
+                    </p>
+                    <blockquote class="border-l-4 border-gold pl-6 mb-8 italic text-gray-700 leading-relaxed text-lg">
+                        "Ubicado en el corazón de Santa Fe, <strong>Equilibra</strong> nace como un espacio concebido
+                        para la salud integral.
+                        Aquí creemos en la atención uno a uno, dedicando el tiempo necesario para escuchar a tu cuerpo
+                        y trazar un camino terapéutico personalizado."
+                    </blockquote>
+                    <p class="text-olive font-bold italic flex items-center gap-3">
+                        <span class="text-3xl">›</span>
+                        Su visión se centra en empoderar al paciente en su propio proceso de sanación.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Misión / Visión -->
+            <div class="reveal grid md:grid-cols-2 gap-8">
+                <div
+                    class="bg-cream p-10 rounded-2xl border-l-4 border-gold hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+                    <div class="text-gold text-4xl mb-4">🎯</div>
+                    <h4 class="font-serif text-2xl font-bold mb-4">Nuestra Misión</h4>
+                    <p class="text-gray-600 leading-relaxed">
+                        Brindar un servicio de excelencia en rehabilitación y terapia manual, fundamentado en el
+                        compromiso
+                        profesional, el razonamiento clínico profundo y el respeto absoluto por cada individuo,
+                        para mejorar significativamente su calidad de vida y funcionalidad.
+                    </p>
+                </div>
+                <div
+                    class="bg-cream p-10 rounded-2xl border-l-4 border-olive hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+                    <div class="text-olive text-4xl mb-4">🔭</div>
+                    <h4 class="font-serif text-2xl font-bold mb-4">Nuestra Visión</h4>
+                    <p class="text-gray-600 leading-relaxed">
+                        Consolidarnos como el centro de salud y bienestar de referencia en Santa Fe, reconocidos
+                        por nuestro abordaje holístico, la innovación constante en nuestros tratamientos
+                        y la calidez de nuestra atención humana.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ SERVICIOS ═══════════════════════ -->
+    <section id="servicios" class="py-20 bg-sage px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="reveal mb-12 text-center max-w-4xl mx-auto">
+                <p
+                    class="text-olive font-bold tracking-widest uppercase text-sm mb-2 flex items-center justify-center gap-2">
+                    <span class="w-6 h-px bg-olive inline-block"></span>Abordaje Integral<span
+                        class="w-6 h-px bg-olive inline-block"></span>
+                </p>
+                <h2 class="font-serif text-4xl md:text-5xl font-bold text-charcoal mb-6">Especialidades
+                    diseñadas<br>para tu recuperación</h2>
+                <p class="text-lg text-gray-700 leading-relaxed">
+                    Explora nuestras especialidades clínicas. Cada disciplina está diseñada para tratar la causa raíz
+                    del problema, ofreciendo múltiples herramientas terapéuticas adaptadas a tu necesidad específica.
+                </p>
+            </div>
+
+            <div class="reveal flex flex-wrap justify-center gap-4 mb-10">
+                <button onclick="activateTab('tab-kine')" id="btn-kine"
+                    class="tab-btn px-8 py-3 rounded-full font-bold text-lg bg-olive text-white shadow-md transition-all hover:scale-105">
+                    Kinesiología
+                </button>
+                <button onclick="activateTab('tab-osteo')" id="btn-osteo"
+                    class="tab-btn px-8 py-3 rounded-full font-bold text-lg bg-white text-olive border border-olive hover:bg-oliveLight hover:text-white transition-all hover:scale-105">
+                    Osteopatía
+                </button>
+                <button onclick="activateTab('tab-rpg')" id="btn-rpg"
+                    class="tab-btn px-8 py-3 rounded-full font-bold text-lg bg-white text-gray-400 border border-gray-300 hover:bg-gray-50 transition-all opacity-80">
+                    RPG <span class="text-xs">(Próximamente)</span>
+                </button>
+            </div>
+
+            <div class="reveal bg-white rounded-3xl shadow-xl p-8 md:p-12 min-h-[400px] flex items-center">
+
+                <!-- Tab: Kinesiología -->
+                <div id="tab-kine" class="tab-content active w-full">
+                    <div class="grid md:grid-cols-2 gap-10 items-center">
+                        <div>
+                            <div class="text-5xl mb-5">⚕️</div>
+                            <h3 class="font-serif text-3xl font-bold text-charcoal mb-4">Kinesiología y Fisioterapia
+                            </h3>
+                            <p class="text-gray-600 leading-relaxed text-lg mb-6">
+                                Entendemos el movimiento como la base de la vida. Nuestro abordaje kinésico se centra en
+                                la evaluación
+                                exhaustiva, prevención y tratamiento de disfunciones del aparato locomotor.
+                            </p>
+                            <ul class="space-y-3 text-gray-600">
+                                <li class="flex items-start gap-2"><span class="text-olive font-bold mt-0.5">✓</span>
+                                    Terapia manual y movilizaciones articulares.</li>
+                                <li class="flex items-start gap-2"><span class="text-olive font-bold mt-0.5">✓</span>
+                                    Aparatología de vanguardia (US, TENS, Laser).</li>
+                                <li class="flex items-start gap-2"><span class="text-olive font-bold mt-0.5">✓</span>
+                                    Ejercicio terapéutico dosificado y progresivo.</li>
+                                <li class="flex items-start gap-2"><span class="text-olive font-bold mt-0.5">✓</span>
+                                    Patologías traumatológicas, neurológicas y reumatológicas.</li>
+                            </ul>
+                        </div>
+                        <img src="assets/kinesiology.png" alt="Sesión de Kinesiología en Equilibra"
+                            class="service-image shadow-lg">
+                    </div>
+                </div>
+
+                <!-- Tab: Osteopatía -->
+                <div id="tab-osteo" class="tab-content w-full">
+                    <div class="grid md:grid-cols-2 gap-10 items-center">
+                        <div>
+                            <div class="text-5xl mb-5">🤲</div>
+                            <h3 class="font-serif text-3xl font-bold text-charcoal mb-4">Osteopatía</h3>
+                            <p class="text-gray-600 leading-relaxed text-lg mb-6">
+                                El cuerpo funciona como una unidad indivisible. La osteopatía busca identificar las
+                                restricciones de
+                                movilidad en tejidos articulares, fasciales, viscerales y craneales para restaurar el
+                                equilibrio global.
+                            </p>
+                            <div class="bg-cream p-6 rounded-xl border-l-4 border-olive">
+                                <p class="text-gray-700 italic leading-relaxed">
+                                    "El objetivo no es silenciar el dolor local, sino encontrar la causa raíz,
+                                    liberando las tensiones mecánicas para que el cuerpo active sus propios mecanismos
+                                    de autocuración."
+                                </p>
+                            </div>
+                        </div>
+                        <img src="assets/osteopathy.png" alt="Sesión de Osteopatía en Equilibra"
+                            class="service-image shadow-lg">
+                    </div>
+                </div>
+
+                <!-- Tab: RPG -->
+                <div id="tab-rpg" class="tab-content w-full">
+                    <div class="text-center max-w-2xl mx-auto py-10">
+                        <div class="text-6xl text-gray-300 mb-6">⏳</div>
+                        <h3 class="font-serif text-3xl font-bold text-gray-400 mb-4">Reeducación Postural Global (RPG)
+                        </h3>
+                        <p class="text-gray-400 leading-relaxed text-lg mb-6">
+                            Próximamente incorporaremos este método de fisioterapia suave, progresivo y activo,
+                            diseñado para el tratamiento de alteraciones posturales y síndromes dolorosos a través del
+                            estiramiento de las cadenas musculares estáticas.
+                        </p>
+                        <p class="text-gold font-bold text-lg">¡Mantente atento a nuestras novedades!</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ IMPACTO ═══════════════════════ -->
+    <section id="impacto" class="py-20 bg-white px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="reveal mb-12 text-center max-w-4xl mx-auto">
+                <p
+                    class="text-olive font-bold tracking-widest uppercase text-sm mb-2 flex items-center justify-center gap-2">
+                    <span class="w-6 h-px bg-olive inline-block"></span>Análisis de Progreso<span
+                        class="w-6 h-px bg-olive inline-block"></span>
+                </p>
+                <h2 class="font-serif text-4xl md:text-5xl font-bold text-charcoal mb-6">El Impacto de un Abordaje
+                    Causal</h2>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    Visualizá cómo nuestra metodología clínica se diferencia del enfoque convencional. Mientras los
+                    tratamientos
+                    sintomáticos logran alivios temporales, buscar la causa raíz promueve una recuperación sostenida y
+                    duradera.
+                </p>
+            </div>
+
+            <div class="reveal bg-cream p-6 md:p-10 rounded-3xl shadow-lg border border-sage">
+                <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
+                    <h3 class="font-serif text-2xl font-bold text-charcoal">Evolución Proyectada del Paciente</h3>
+                    <div class="flex gap-2">
+                        <button onclick="updateChartData('dolor')"
+                            class="px-4 py-2 bg-olive text-white rounded-full font-bold text-sm hover:bg-oliveDark transition">
+                            Nivel de Dolor
+                        </button>
+                        <button onclick="updateChartData('movilidad')"
+                            class="px-4 py-2 bg-gold text-white rounded-full font-bold text-sm hover:bg-goldDark transition">
+                            Movilidad
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="evolutionChart"></canvas>
+                </div>
+                <p id="chart-description"
+                    class="text-center mt-6 text-gray-600 font-medium italic text-sm md:text-base">
+                    Visualizando: Reducción del nivel de dolor a lo largo de las sesiones.
+                    Notar la mejora sostenida con el enfoque Equilibra.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ CONTACTO ═══════════════════════ -->
+    <section id="contacto" class="py-20 bg-charcoal text-white px-4 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-5"
+            style="background-image: radial-gradient(#C4A464 1.5px, transparent 1.5px); background-size: 28px 28px;">
+        </div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="reveal mb-16 text-center max-w-3xl mx-auto">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold text-white mb-6">
+                    Estamos aquí para ayudarte.<br>
+                    <span class="text-gold">Da el primer paso.</span>
+                </h2>
+                <p class="text-lg text-gray-300">
+                    Envíanos un mensaje, escríbenos por WhatsApp o visítanos en nuestro espacio.
+                    Te responderemos a la brevedad para coordinar tu evaluación inicial.
+                </p>
+            </div>
+
+            <div class="reveal grid md:grid-cols-2 gap-16">
+
+                <!-- Info -->
+                <div>
+                    <h3 class="font-serif text-2xl font-bold text-gold mb-8 border-b border-gray-700 pb-4">
+                        Información de Contacto
+                    </h3>
+                    <div class="space-y-7">
+                        <div class="flex items-start gap-4">
+                            <span class="text-2xl text-olive">📍</span>
+                            <div>
+                                <p class="font-bold text-lg">Dirección</p>
+                                <p class="text-gray-300">Angel Cassanello 2555<br>Santa Fe, Provincia de Santa Fe.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <span class="text-2xl text-olive">📞</span>
+                            <div>
+                                <p class="font-bold text-lg">Teléfono / WhatsApp</p>
+                                <a href="https://wa.me/5493420000000" target="_blank" rel="noopener"
+                                    class="text-gray-300 hover:text-white transition">+54 9 342 XXX-XXXX</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <span class="text-2xl text-olive">✉️</span>
+                            <div>
+                                <p class="font-bold text-lg">Correo Electrónico</p>
+                                <a href="mailto:contacto@equilibraespacio.com.ar"
+                                    class="text-gray-300 hover:text-white transition">contacto@equilibraespacio.com.ar</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <span class="text-2xl text-olive">🕐</span>
+                            <div>
+                                <p class="font-bold text-lg">Horarios de Atención</p>
+                                <p class="text-gray-300">Lunes a Viernes de 08:00 a 20:00 hs.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10">
+                        <p class="font-bold text-lg mb-4 text-gold">Nuestras Redes</p>
+                        <div class="flex gap-4">
+                            <a href="#" aria-label="Instagram"
+                                class="w-11 h-11 rounded-full border border-gray-600 flex items-center justify-center text-xl text-gray-400 hover:text-white hover:border-white transition">
+                                📸
+                            </a>
+                            <a href="#" aria-label="Facebook"
+                                class="w-11 h-11 rounded-full border border-gray-600 flex items-center justify-center text-xl text-gray-400 hover:text-white hover:border-white transition">
+                                👥
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Map placeholder -->
+                    <div
+                        class="mt-10 bg-gray-800 rounded-2xl h-48 flex items-center justify-center border border-gray-700">
+                        <div class="text-center">
+                            <p class="text-gray-400 text-sm mb-2">📌 Angel Cassanello 2555, Santa Fe</p>
+                            <a href="https://maps.google.com/?q=Angel+Cassanello+2555+Santa+Fe+Argentina"
+                                target="_blank" rel="noopener"
+                                class="text-olive hover:text-oliveLight text-sm underline transition">
+                                Ver en Google Maps →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="bg-white rounded-2xl p-8 shadow-2xl text-charcoal">
+                    <h3 class="font-serif text-2xl font-bold text-charcoal mb-6">Envíanos tu consulta</h3>
+                    <form id="contact-form" onsubmit="handleFormSubmit(event)">
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-gray-700 mb-2" for="nombre">Nombre y
+                                Apellido</label>
+                            <input id="nombre" type="text"
+                                class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 transition"
+                                placeholder="Tu nombre completo" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-gray-700 mb-2" for="email">Correo
+                                Electrónico</label>
+                            <input id="email" type="email"
+                                class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 transition"
+                                placeholder="tu@email.com" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-gray-700 mb-2" for="telefono">Teléfono
+                                (Opcional)</label>
+                            <input id="telefono" type="tel"
+                                class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 transition"
+                                placeholder="+54 342 XXX-XXXX">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-gray-700 mb-2" for="motivo">Motivo de
+                                consulta</label>
+                            <select id="motivo"
+                                class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 transition">
+                                <option>Kinesiología</option>
+                                <option>Osteopatía</option>
+                                <option>RPG</option>
+                                <option>Otra consulta / Duda general</option>
+                            </select>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold text-gray-700 mb-2" for="mensaje">Mensaje</label>
+                            <textarea id="mensaje" rows="4"
+                                class="form-input w-full px-4 py-3 rounded-lg border border-gray-300 transition resize-none"
+                                placeholder="Cuéntanos brevemente qué te sucede..."></textarea>
+                        </div>
+                        <button type="submit"
+                            class="w-full bg-olive hover:bg-oliveDark text-white font-bold py-4 rounded-xl transition duration-300 text-lg shadow-md hover:shadow-lg">
+                            Enviar Consulta ✉️
+                        </button>
+                        <div id="form-success"
+                            class="hidden mt-4 p-4 bg-green-50 border border-green-200 text-green-800 rounded-xl text-center font-medium">
+                            ✅ ¡Mensaje enviado! Te contactaremos a la brevedad.
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+    <footer class="bg-[#1a1a1a] text-gray-500 py-8 text-center text-sm border-t border-gray-800">
+        <img src="assets/logo.png" alt="Equilibra Logo" class="h-12 w-auto mx-auto mb-4 opacity-60">
+        <p>© <span id="year"></span> Equilibra Espacio de Salud. Todos los derechos reservados.</p>
+        <p class="mt-1 text-gray-600">Angel Cassanello 2555, Santa Fe, Argentina.</p>
+    </footer>
+
+    <!-- WhatsApp Float Button -->
+    <a href="https://wa.me/5493420000000?text=Hola!%20Quiero%20solicitar%20un%20turno%20en%20Equilibra." target="_blank"
+        rel="noopener"
+        class="whatsapp-float fixed bottom-6 right-6 bg-[#25D366] hover:bg-[#20b858] text-white w-16 h-16 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform z-50"
+        aria-label="Contactar por WhatsApp">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path
+                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+        </svg>
+    </a>
+
+    <!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+    <script>
+        // Year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconOpen = document.getElementById('icon-open');
+        const iconClose = document.getElementById('icon-close');
+
+        mobileBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            iconOpen.classList.toggle('hidden', !isHidden);
+            iconClose.classList.toggle('hidden', isHidden);
+        });
+        mobileMenu.querySelectorAll('a').forEach(link =>
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                iconOpen.classList.remove('hidden');
+                iconClose.classList.add('hidden');
+            })
+        );
+
+        // Tabs
+        function activateTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-olive', 'text-white');
+                el.classList.add('bg-white', 'text-olive');
+            });
+            document.getElementById(tabId).classList.add('active');
+
+            const btnMap = { 'tab-kine': 'btn-kine', 'tab-osteo': 'btn-osteo', 'tab-rpg': 'btn-rpg' };
+            const activeBtn = document.getElementById(btnMap[tabId]);
+            activeBtn.classList.remove('bg-white', 'text-olive');
+            activeBtn.classList.add('bg-olive', 'text-white');
+        }
+
+        // Chart
+        const chartDataSets = {
+            dolor: {
+                label: 'Nivel de Dolor (1–10)',
+                equilibra: [8, 6, 4, 2, 1, 0.5],
+                tradicional: [8, 7, 6, 5, 5, 4],
+                maxY: 10,
+                desc: 'Visualizando: Reducción del nivel de dolor. Notar la mejora sostenida con el enfoque causal de Equilibra vs. el tratamiento sintomático.'
+            },
+            movilidad: {
+                label: 'Rango de Movilidad (%)',
+                equilibra: [40, 55, 70, 85, 95, 98],
+                tradicional: [40, 45, 55, 65, 70, 75],
+                maxY: 100,
+                desc: 'Visualizando: Recuperación del rango de movilidad articular. El abordaje integral restablece la función biomecánica óptima con mayor rapidez.'
+            }
+        };
+
+        let currentChart;
+
+        function initChart() {
+            const ctx = document.getElementById('evolutionChart').getContext('2d');
+            Chart.defaults.font.family = "'Lato', sans-serif";
+            Chart.defaults.color = '#666';
+
+            currentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Inicio', 'Sesión 2', 'Sesión 4', 'Sesión 6', 'Sesión 8', 'Alta'],
+                    datasets: [
+                        {
+                            label: 'Enfoque Equilibra (Integral)',
+                            data: chartDataSets.dolor.equilibra,
+                            borderColor: '#6B8E6B',
+                            backgroundColor: 'rgba(107,142,107,0.15)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#6B8E6B',
+                            pointRadius: 5,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Enfoque Tradicional (Sintomático)',
+                            data: chartDataSets.dolor.tradicional,
+                            borderColor: '#C4A464',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointBackgroundColor: '#C4A464',
+                            pointRadius: 4,
+                            fill: false,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, padding: 20 } },
+                        tooltip: { mode: 'index', intersect: false, backgroundColor: 'rgba(51,51,51,0.9)' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 10, grid: { color: '#E3E8E3' } },
+                        x: { grid: { display: false } }
+                    },
+                    interaction: { mode: 'nearest', axis: 'x', intersect: false }
+                }
+            });
+        }
+
+        function updateChartData(type) {
+            const d = chartDataSets[type];
+            currentChart.data.datasets[0].data = d.equilibra;
+            currentChart.data.datasets[1].data = d.tradicional;
+            currentChart.data.datasets[0].label = 'Enfoque Equilibra (' + d.label + ')';
+            currentChart.options.scales.y.max = d.maxY;
+            document.getElementById('chart-description').textContent = d.desc;
+            currentChart.update();
+        }
+
+        // Scroll Reveal
+        function initReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('visible');
+                        observer.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Contact form
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            const successDiv = document.getElementById('form-success');
+            successDiv.classList.remove('hidden');
+            event.target.reset();
+            setTimeout(() => successDiv.classList.add('hidden'), 6000);
+        }
+
+        // Init on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            initReveal();
+        });
+    </script>
+
+</body>
+
+</html>
